@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Питание">
+  <title>Питание</title>
+  <style>
+    :root {
+      --bg: #f5f5f0;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #888;
+      --accent: #2e7d5e;
+      --accent-light: #e8f5ef;
+      --border: #e8e8e4;
+      --check-border: #c8c8c4;
+      --checked-bg: #2e7d5e;
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--accent);
+      padding: 56px 20px 20px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+    .header p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+      margin-top: 4px;
+    }
+
+    /* RESET BUTTON */
+    .reset-bar {
+      padding: 12px 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .reset-btn {
+      background: none;
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+    .reset-btn:active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* SECTION */
+    .section {
+      margin: 0 16px 20px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding-left: 4px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    }
+
+    /* RULE CARD (special) */
+    .rule-card {
+      background: var(--accent-light);
+      border: 1.5px solid #b8dece;
+    }
+    .rule-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent);
+      padding: 14px 16px 0;
+    }
+    .rule-card .item:last-child { border-bottom: none; }
+
+    /* ITEMS */
+    .item {
+      display: flex;
+      align-items: center;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+      gap: 12px;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .item:last-child { border-bottom: none; }
+    .item:active { background: #f0f0ec; }
+
+    /* CHECKBOX */
+    .cb {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--check-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .cb svg {
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .item.checked .cb {
+      background: var(--checked-bg);
+      border-color: var(--checked-bg);
+    }
+    .item.checked .cb svg { opacity: 1; }
+
+    /* ITEM TEXT */
+    .item-text {
+      font-size: 15px;
+      line-height: 1.35;
+      color: var(--text);
+      transition: color 0.15s;
+    }
+    .item.checked .item-text {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: #bbb;
+    }
+
+    /* NUMBER BADGE */
+    .num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 18px;
+      text-align: right;
+    }
+
+    /* PROGRESS BAR */
+    .progress-wrap {
+      padding: 10px 16px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .progress-track {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .progress-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-count {
+      font-weight: 700;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🍽️ Правила питания</h1>
+  <p>Отмечай что готово — и собирай тарелку</p>
+</div>
+
+<div class="reset-bar">
+  <button class="reset-btn" onclick="resetAll()">Сбросить всё</button>
+</div>
+
+<!-- ПРАВИЛО ТАРЕЛКИ -->
+<div class="section">
+  <div class="section-title">4-е правило — каждый приём пищи</div>
+  <div class="card rule-card" id="group-rule">
+    <div class="rule-label">Собери тарелку ✓</div>
+    <div class="item" onclick="toggle(this)">
+      <div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="item-text">1 большой источник нежирного белка</div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="item-text">1 источник сложных углеводов (зерновые / бобовые / крахмалистые)</div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="item-text">1 большой овощ / фрукт</div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="item-text">0,5 вкусняшки</div>
+    </div>
+  </div>
+</div>
+
+<!-- БЕЛОК -->
+<div class="section">
+  <div class="section-title">🥩 Нежирный белок</div>
+  <div class="card" id="group-protein">
+    <div class="progress-wrap">
+      <div class="progress-label">Отмечено: <span class="progress-count" id="cnt-protein">0</span> из 8</div>
+      <div class="progress-track"><div class="progress-fill" id="bar-protein"></div></div>
+    </div>
+    <div class="item" onclick="toggle(this,'protein')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">1</div><div class="item-text">Филе / грудка индейки или курицы</div></div>
+    <div class="item" onclick="toggle(this,'protein')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">2</div><div class="item-text">Яичные белки</div></div>
+    <div class="item" onclick="toggle(this,'protein')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">3</div><div class="item-text">Творог / йогурты 0–2%</div></div>
+    <div class="item" onclick="toggle(this,'protein')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">4</div><div class="item-text">Белая рыба</div></div>
+    <div class="item" onclick="toggle(this,'protein')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">5</div><div class="item-text">Морепродукты (креветки / тунец / мидии / гребешки / кальмары)</div></div>
+    <div class="item" onclick="toggle(this,'protein')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">6</div><div class="item-text">Говядина (огузок / вырезка)</div></div>
+    <div class="item" onclick="toggle(this,'protein')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">7</div><div class="item-text">Протеин / протеиновые снеки (Optimum Nutrition / Bombbar)</div></div>
+    <div class="item" onclick="toggle(this,'protein')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">8</div><div class="item-text">Тофу / темпе / соевые источники</div></div>
+  </div>
+</div>
+
+<!-- ЗЕРНОВЫЕ -->
+<div class="section">
+  <div class="section-title">🌾 Сложные углеводы — зерновые</div>
+  <div class="card" id="group-grains">
+    <div class="progress-wrap">
+      <div class="progress-label">Отмечено: <span class="progress-count" id="cnt-grains">0</span> из 7</div>
+      <div class="progress-track"><div class="progress-fill" id="bar-grains"></div></div>
+    </div>
+    <div class="item" onclick="toggle(this,'grains')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">1</div><div class="item-text">Цельнозерновая овсянка</div></div>
+    <div class="item" onclick="toggle(this,'grains')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">2</div><div class="item-text">Хлебцы (бурый рис, кукуруза, ржаные)</div></div>
+    <div class="item" onclick="toggle(this,'grains')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">3</div><div class="item-text">Попкорн воздушный</div></div>
+    <div class="item" onclick="toggle(this,'grains')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">4</div><div class="item-text">Булгур</div></div>
+    <div class="item" onclick="toggle(this,'grains')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">5</div><div class="item-text">Перловка</div></div>
+    <div class="item" onclick="toggle(this,'grains')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">6</div><div class="item-text">Хлеб / макароны цельнозерновые</div></div>
+    <div class="item" onclick="toggle(this,'grains')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">7</div><div class="item-text">Гречка / киноа / амарант</div></div>
+  </div>
+</div>
+
+<!-- КРАХМАЛИСТЫЕ -->
+<div class="section">
+  <div class="section-title">🥔 Сложные углеводы — крахмалистые</div>
+  <div class="card" id="group-starchy">
+    <div class="progress-wrap">
+      <div class="progress-label">Отмечено: <span class="progress-count" id="cnt-starchy">0</span> из 5</div>
+      <div class="progress-track"><div class="progress-fill" id="bar-starchy"></div></div>
+    </div>
+    <div class="item" onclick="toggle(this,'starchy')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">1</div><div class="item-text">Белый картофель (варёный / мундир / запечённый)</div></div>
+    <div class="item" onclick="toggle(this,'starchy')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">2</div><div class="item-text">Батат</div></div>
+    <div class="item" onclick="toggle(this,'starchy')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">3</div><div class="item-text">Тыква</div></div>
+    <div class="item" onclick="toggle(this,'starchy')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">4</div><div class="item-text">Свёкла</div></div>
+    <div class="item" onclick="toggle(this,'starchy')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">5</div><div class="item-text">Морковь</div></div>
+  </div>
+</div>
+
+<!-- БОБОВЫЕ -->
+<div class="section">
+  <div class="section-title">🫘 Сложные углеводы — бобовые</div>
+  <div class="card" id="group-legumes">
+    <div class="progress-wrap">
+      <div class="progress-label">Отмечено: <span class="progress-count" id="cnt-legumes">0</span> из 5</div>
+      <div class="progress-track"><div class="progress-fill" id="bar-legumes"></div></div>
+    </div>
+    <div class="item" onclick="toggle(this,'legumes')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">1</div><div class="item-text">Фасоль</div></div>
+    <div class="item" onclick="toggle(this,'legumes')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">2</div><div class="item-text">Чечевица</div></div>
+    <div class="item" onclick="toggle(this,'legumes')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">3</div><div class="item-text">Горох</div></div>
+    <div class="item" onclick="toggle(this,'legumes')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">4</div><div class="item-text">Нут</div></div>
+    <div class="item" onclick="toggle(this,'legumes')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">5</div><div class="item-text">Кукуруза</div></div>
+  </div>
+</div>
+
+<!-- ФРУКТЫ -->
+<div class="section">
+  <div class="section-title">🍓 Фрукты</div>
+  <div class="card" id="group-fruits">
+    <div class="progress-wrap">
+      <div class="progress-label">Отмечено: <span class="progress-count" id="cnt-fruits">0</span> из 8</div>
+      <div class="progress-track"><div class="progress-fill" id="bar-fruits"></div></div>
+    </div>
+    <div class="item" onclick="toggle(this,'fruits')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">1</div><div class="item-text">Киви</div></div>
+    <div class="item" onclick="toggle(this,'fruits')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">2</div><div class="item-text">Клубника</div></div>
+    <div class="item" onclick="toggle(this,'fruits')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">3</div><div class="item-text">Банан</div></div>
+    <div class="item" onclick="toggle(this,'fruits')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">4</div><div class="item-text">Апельсин</div></div>
+    <div class="item" onclick="toggle(this,'fruits')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">5</div><div class="item-text">Виноград</div></div>
+    <div class="item" onclick="toggle(this,'fruits')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">6</div><div class="item-text">Ягоды</div></div>
+    <div class="item" onclick="toggle(this,'fruits')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">7</div><div class="item-text">Ананас</div></div>
+    <div class="item" onclick="toggle(this,'fruits')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">8</div><div class="item-text">Манго</div></div>
+  </div>
+</div>
+
+<!-- ОВОЩИ -->
+<div class="section">
+  <div class="section-title">🥦 Овощи</div>
+  <div class="card" id="group-vegs">
+    <div class="progress-wrap">
+      <div class="progress-label">Отмечено: <span class="progress-count" id="cnt-vegs">0</span> из 8</div>
+      <div class="progress-track"><div class="progress-fill" id="bar-vegs"></div></div>
+    </div>
+    <div class="item" onclick="toggle(this,'vegs')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">1</div><div class="item-text">Листовая зелень (шпинат, руккола, салат, кейл)</div></div>
+    <div class="item" onclick="toggle(this,'vegs')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">2</div><div class="item-text">Капуста (белая, красная, пекинская)</div></div>
+    <div class="item" onclick="toggle(this,'vegs')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">3</div><div class="item-text">Брокколи, цветная капуста, брюссельская капуста</div></div>
+    <div class="item" onclick="toggle(this,'vegs')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">4</div><div class="item-text">Огурцы, помидоры</div></div>
+    <div class="item" onclick="toggle(this,'vegs')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">5</div><div class="item-text">Перец болгарский</div></div>
+    <div class="item" onclick="toggle(this,'vegs')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">6</div><div class="item-text">Кабачок, баклажан</div></div>
+    <div class="item" onclick="toggle(this,'vegs')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">7</div><div class="item-text">Спаржа, стручковая фасоль</div></div>
+    <div class="item" onclick="toggle(this,'vegs')"><div class="cb"><svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="num">8</div><div class="item-text">Грибы (шампиньоны, вешенки, лесные)</div></div>
+  </div>
+</div>
+
+<script>
+  const totals = { protein: 8, grains: 7, starchy: 5, legumes: 5, fruits: 8, vegs: 8 };
+
+  function toggle(el, group) {
+    el.classList.toggle('checked');
+    if (group) updateProgress(group);
+  }
+
+  function updateProgress(group) {
+    const card = document.getElementById('group-' + group);
+    const checked = card.querySelectorAll('.item.checked').length;
+    const total = totals[group];
+    document.getElementById('cnt-' + group).textContent = checked;
+    document.getElementById('bar-' + group).style.width = (checked / total * 100) + '%';
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.item.checked').forEach(el => el.classList.remove('checked'));
+    Object.keys(totals).forEach(g => updateProgress(g));
+  }
+</script>
+</body>
+</html>
